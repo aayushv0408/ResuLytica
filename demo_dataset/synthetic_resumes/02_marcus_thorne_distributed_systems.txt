@@ -1,0 +1,26 @@
+Marcus Thorne
+Email: marcus.thorne.eng@synthetic-talentlens.ai | Phone: +1 (206) 555-0188
+Location: Seattle, WA | GitHub: github.com/mthorne-systems
+
+PROFESSIONAL SUMMARY
+Senior Distributed Infrastructure Engineer with 6 years of experience building high-throughput low-latency storage engines in Go and C++. Demonstrates exceptional systems architecture depth, rapid learning velocity, and active recent adoption of Python AsyncIO and semantic embedding pipelines.
+
+WORK EXPERIENCE
+Senior Systems Engineer — Distributed Core Inc. (2021 - Present)
+- Designed and maintained high-performance distributed key-value storage engine in Go handling 50k transactions/sec.
+- Engineered hybrid indexing layers combining inverted indexes with approximate nearest neighbor (ANN) vector search prototypes.
+- Transitioned backend orchestration prototypes to Python (FastAPI, AsyncIO) for rapid integration with internal ML service endpoints.
+- Managed multi-region container orchestration using Docker and Kubernetes clusters on GCP.
+
+Software Engineer — Apex Storage Networks (2018 - 2021)
+- Developed distributed replication algorithms and Raft consensus protocols in Go and C++.
+- Built containerized CI/CD test harness running 500+ integration test cases on automated Docker pipelines.
+
+TECHNICAL SKILLS
+- Primary Languages: Go, C++, Python (Recent adoption for ML pipelines), SQL
+- Systems: Distributed Consensus (Raft), Inverted Indexing, Vector Embedding Prototypes, Caching
+- Infrastructure: Docker, Kubernetes, GCP, Linux Systems Programming, gRPC
+
+EDUCATION
+Bachelor of Science in Computer Engineering (2014 - 2018)
+University of Washington, Seattle

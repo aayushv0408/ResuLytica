@@ -1,0 +1,25 @@
+Elena Rostova
+Email: elena.rostova.ml@synthetic-talentlens.ai | Phone: +1 (617) 555-0193
+Location: Boston, MA | GitHub: github.com/erostova-ml
+
+PROFESSIONAL SUMMARY
+Junior Machine Learning Engineer with 1.5 years of industry experience developing conversational assistants and fine-tuning lightweight transformer models. Passionate about prompt engineering and vector embeddings.
+
+WORK EXPERIENCE
+Junior AI Engineer — SmartBot Health (2024 - Present)
+- Assisted in building a patient FAQ chatbot using Python and OpenAI API integrations.
+- Experimented with vector search using Pinecone hosted index with 10k documents.
+- Basic containerization of demo applications using Docker Desktop.
+
+AI Research Intern — VisionTech Labs (Summer 2023)
+- Evaluated open-source embedding models for semantic document classification.
+
+TECHNICAL SKILLS
+- Languages: Python, JavaScript
+- Libraries: PyTorch, Hugging Face, Scikit-Learn, Pandas
+- Databases: SQLite, Pinecone (basic)
+- Tools: Git, Docker (beginner)
+
+EDUCATION
+Bachelor of Science in Data Science (2020 - 2024)
+Northeastern University

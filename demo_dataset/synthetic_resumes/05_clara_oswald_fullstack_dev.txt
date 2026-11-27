@@ -1,0 +1,27 @@
+Clara Oswald
+Email: clara.oswald.dev@synthetic-talentlens.ai | Phone: +1 (312) 555-0164
+Location: Chicago, IL | GitHub: github.com/coswald-eng
+
+PROFESSIONAL SUMMARY
+Full-Stack Software Engineer with 4 years of experience building modern web applications, combining strong TypeScript/React frontend skills with Python FastAPI backend services and PostgreSQL database design.
+
+WORK EXPERIENCE
+Full-Stack Engineer — WindyCity Digital (2022 - Present)
+- Developed full-stack dashboards using React, TypeScript, and Python FastAPI backend endpoints.
+- Integrated PostgreSQL databases with pgvector for semantic search over product catalog descriptions.
+- Built and maintained Docker containers and deployed microservices to Kubernetes staging clusters.
+- Configured REST APIs with Pydantic validation schemas.
+
+Junior Web Developer — Lakefront Media (2020 - 2022)
+- Built interactive frontend client applications using React and JavaScript.
+- Collaborated on backend Python Flask APIs and PostgreSQL database migrations.
+
+TECHNICAL SKILLS
+- Languages: Python, TypeScript, JavaScript, SQL
+- Frameworks: FastAPI, React, Node.js, Express, Flask
+- Databases: PostgreSQL, pgvector, Redis
+- Tools: Docker, Kubernetes (basic), Git, CI/CD
+
+EDUCATION
+Bachelor of Science in Computer Science (2016 - 2020)
+University of Illinois at Urbana-Champaign

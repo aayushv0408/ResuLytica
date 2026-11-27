@@ -1,0 +1,28 @@
+Alex Vance
+Email: alex.vance.dev@synthetic-talentlens.ai | Phone: +1 (415) 555-0142
+Location: San Francisco, CA | GitHub: github.com/alexvance-ai
+
+PROFESSIONAL SUMMARY
+Staff Software Engineer with 7 years of production backend engineering experience specializing in distributed Python microservices, vector search infrastructure, and LLM orchestration. Proven track record deploying RAG pipelines at enterprise scale using pgvector and Kubernetes.
+
+WORK EXPERIENCE
+Staff AI Systems Engineer — CloudScale Labs (2022 - Present)
+- Architected enterprise RAG retrieval systems indexing over 10M internal technical documents using PostgreSQL with pgvector and hybrid BM25 lexical reranking.
+- Deployed high-throughput Python backend microservices using FastAPI and AsyncIO handling 2,500 requests/sec with p99 latency under 45ms.
+- Containerized all core services using Docker and orchestrated deployment via Kubernetes (EKS) with automated Helm CI/CD pipelines.
+- Implemented strict structured schema validation and hallucination detection guardrails reducing ungrounded model citations by 94%.
+
+Senior Backend Engineer — DataPulse Systems (2019 - 2022)
+- Built distributed streaming microservices in Python and Apache Kafka processing 40GB daily operational telemetry.
+- Designed relational schemas and query optimizations in PostgreSQL, achieving 3x query throughput improvement across cluster nodes.
+- Orchestrated container deployments across 40+ node Kubernetes clusters using Terraform infrastructure-as-code.
+
+TECHNICAL SKILLS
+- Languages: Python, Go, SQL, Bash
+- Vector Search & RAG: pgvector, Pinecone, Hybrid Lexical/Semantic Retrieval, LangChain, SentenceTransformers
+- Backend & Frameworks: FastAPI, AsyncIO, Pydantic, SQLAlchemy, Alembic, Redis
+- Infrastructure: Docker, Kubernetes, EKS, Helm, Terraform, AWS, Prometheus
+
+EDUCATION
+Bachelor of Science in Computer Science (2015 - 2019)
+University of California, Berkeley

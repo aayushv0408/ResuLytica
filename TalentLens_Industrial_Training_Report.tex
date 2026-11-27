@@ -1,0 +1,269 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\geometry{top=18mm,bottom=18mm,left=22mm,right=18mm}
+\definecolor{titleblue}{RGB}{31,78,121}
+\titleformat{\chapter}[display]{\normalfont\Large\bfseries\color{titleblue}}{\chaptertitlename\ \thechapter}{12pt}{\Large}
+\pagestyle{fancy}\fancyhf{}\rhead{TalentLens}\cfoot{\thepage}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single}
+\begin{document}
+\begin{titlepage}
+\centering
+{\Large\bfseries INDUSTRIAL TRAINING REPORT}\\[8mm]
+{\Large ON}\\[8mm]
+{\Huge\bfseries\color{titleblue} TALENTLENS}\\[4mm]
+{\Large Explainable AI Decision-Support System for Resume Screening}\\[18mm]
+\textbf{Submitted By}\\[3mm]
+Name: Aayush Verma\\
+University Roll No. 2300320130003\\[15mm]
+\textbf{SUBMITTED TO}\\[3mm]
+[Name of Faculty/Submitted-To]\\
+Department of Information Technology\\
+ABES Engineering College, Ghaziabad\\
+Estd. 2000
+\end{titlepage}
+\chapter*{CERTIFICATE}
+\addcontentsline{toc}{chapter}{Certificate}
+This is to certify that the Industrial Training Report entitled “TalentLens: Explainable AI Decision-Support System for Resume Screening” is an authentic record of the project work carried out by Aayush Verma, University Roll No. 2300320130003.
+\clearpage
+\chapter*{DECLARATION}
+\addcontentsline{toc}{chapter}{Declaration}
+I, Aayush Verma, hereby declare that this report is an authentic record of my project work submitted in fulfilment of the Industrial Training requirement for B.Tech. (Information Technology) at ABES Engineering College, Ghaziabad. All sources used in the report have been acknowledged.
+\clearpage
+\chapter*{ACKNOWLEDGEMENT}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+I express my sincere gratitude to the faculty and mentors of ABES Engineering College, Ghaziabad and to CodeAlpha for guidance and the opportunity to undertake practical software development.
+\clearpage
+\chapter*{ABOUT THE COMPANY}
+\addcontentsline{toc}{chapter}{About the Company}
+CodeAlpha is represented as the industrial training organisation associated with this project. The work covered requirement discovery, frontend development, backend API design, database modelling, document processing, AI integration, security controls and quality assurance.
+\clearpage
+\tableofcontents
+\listoftables
+\listoffigures
+\chapter*{ABBREVIATIONS AND NOMENCLATURE}
+\addcontentsline{toc}{chapter}{Abbreviations and Nomenclature}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{35mm}X@{}}
+AI & Artificial Intelligence\\
+API & Application Programming Interface\\
+BM25 & Best Matching 25\\
+DFD & Data Flow Diagram\\
+D(c) & Direct Fit score\\
+FR & Functional Requirement\\
+JWT & JSON Web Token\\
+LLM & Large Language Model\\
+NFR & Non-functional Requirement\\
+O(c) & Overall composite score\\
+P(c) & Potential Fit score\\
+RAG & Retrieval-Augmented Generation\\
+RRF & Reciprocal Rank Fusion\\
+UI/UX & User Interface / User Experience\\
+\end{tabularx}
+\clearpage
+\chapter{Introduction to Project}
+\section{Background}
+This report presents work carried out during Industrial Training at CodeAlpha from [Training Start Date] to [Training End Date]. TalentLens is an explainable AI decision-support system for resume screening. It combines recruitment workflows, retrieval-augmented generation, deterministic evidence validation, direct and potential fit, uncertainty diagnostics and human decision review.
+\section{Problem Statement}
+Modern resume screening requires speed, but conventional keyword matching may create misleading rankings. The central problem is to provide transparent evidence while keeping probabilistic output separate from verified facts.
+\section{Objectives of the Training}
+\begin{enumerate}
+\item Understand a complete software development lifecycle.
+\item Implement a secure React and FastAPI application.
+\item Parse and chunk PDF, DOCX and TXT resumes.
+\item Retrieve candidate-specific evidence using hybrid search.
+\item Validate model citations deterministically.
+\item Separate direct fit, potential fit and reliability.
+\item Record recruiter decisions and export auditable results.
+\item Test, deploy and document the system.
+\end{enumerate}
+\section{Overview of the Product}
+TalentLens allows recruiters to create jobs, approve requirements, upload resumes, run screening, inspect evidence, record decisions and export workbook reports.
+\section{Users and Roles}
+\begin{table}[h]\centering
+\caption{Users of the system and their responsibilities}
+\begin{tabularx}{\textwidth}{@{}p{28mm}p{52mm}X@{}}
+\toprule
+User & Responsibility & Capability\\
+\midrule
+Recruiter & Manage jobs and candidates & Upload, screen, review and decide\\
+Hiring manager & Examine criteria and rankings & Compare candidates\\
+Administrator & Configure deployment & Manage users and environment\\
+Evaluator & Assess implementation & Review architecture and tests\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section{Requirement Analysis}
+\begin{table}[h]\centering
+\caption{Functional requirements}
+\begin{tabularx}{\textwidth}{@{}p{18mm}X@{}}
+\toprule
+ID & Requirement\\
+\midrule
+FR-01 & Authenticate recruiters and protect routes\\
+FR-02 & Create and archive job workspaces\\
+FR-03 & Extract and approve versioned requirements\\
+FR-04 & Upload PDF, DOCX and TXT resumes\\
+FR-05 & Parse documents into provenance-aware chunks\\
+FR-06 & Retrieve candidate-specific evidence\\
+FR-07 & Generate structured assessments\\
+FR-08 & Validate evidence citations\\
+FR-09 & Compute scores and rankings\\
+FR-10 & Record decisions and exports\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section{Feasibility Study}
+The project is technically feasible with mature open-source components. It is operationally feasible with Docker Compose and economically feasible without significant proprietary infrastructure. Missing evidence and model uncertainty require human oversight.
+\section{Scope of Work}
+The scope includes document ingestion, retrieval, structured assessment, quote validation, scoring, diagnostics, decisions and export. It does not include autonomous hiring decisions or complete applicant tracking workflows.
+\section{Organisation of the Report}
+Chapter 2 describes technologies and architecture. Chapter 3 presents snapshots. Chapter 4 discusses work, performance and testing. Chapter 5 concludes and identifies future scope. References and appendices follow.
+\chapter{Tools & Technology Used}
+\section{Technology Stack at a Glance}
+\begin{table}[h]\centering
+\caption{Tools and technologies used during training}
+\begin{tabularx}{\textwidth}{@{}p{28mm}p{48mm}X@{}}
+\toprule
+Layer & Technology & Purpose\\
+\midrule
+Frontend & React, TypeScript, Vite & Recruiter interface\\
+Backend & Python, FastAPI & REST API and services\\
+Database & PostgreSQL / SQLite & Relational persistence\\
+Vector & pgvector / JSON arrays & Evidence similarity\\
+Documents & PyMuPDF, python-docx & Resume parsing\\
+AI & Gemini / mock provider & Structured assessment\\
+Export & openpyxl & Excel workbooks\\
+Deployment & Docker Compose & Integrated stack\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section{Technology Selection and Alternatives}
+React was selected for component reuse and strong interaction. PostgreSQL was selected for production-like relational and vector storage, while SQLite provides local portability.
+\section{Frontend Technologies}
+React organizes reusable interface components. React Router provides protected navigation. TanStack Query manages loading, caching and API state.
+\section{Backend and AI Services}
+FastAPI supplies typed REST endpoints. SQLAlchemy models persistent entities. Gemini provides structured evidence output and a mock provider supports offline operation.
+\section{Database and Data Storage}
+Jobs own candidates, requirement versions, documents and screening runs. Document chunks preserve text, offsets, page numbers and embeddings. Private storage protects uploaded files.
+\section{Development and Deployment Tools}
+Development used Visual Studio Code, pytest, Docker Compose, Uvicorn and Vite. Environment variables configure database, model and storage services.
+\section{System Architecture}
+\begin{table}[h]\centering
+\caption{High-level system architecture}
+\begin{tabularx}{\textwidth}{@{}XXX@{}}
+\toprule
+Presentation & Application & Data\\
+\midrule
+React UI & FastAPI services & PostgreSQL / SQLite\\
+Protected routes & Authentication & Recruitment records\\
+Evidence viewer & Retrieval & Document chunks\\
+Decision interface & Scoring and export & Private storage\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section{Design Diagrams}
+\subsection{Use Case Diagram}
+The recruiter manages jobs and decisions. The system authenticates, parses, retrieves, validates and ranks.
+\subsection{Data Flow}
+Resume and job text enter the ingestion pipeline. Relevant passages are retrieved and assessed. Verified evidence and scores are stored and displayed.
+\subsection{Sequence Diagrams}
+A screening run creates a run record, retrieves candidate passages, requests structured assessment, validates citations, computes scores and persists the rank.
+\section{Data Model Overview}
+The data model contains users, jobs, requirement versions, candidates, documents, chunks, screening runs, candidate results, assessments, evidence items and recruiter decisions.
+\section{Security Considerations}
+JWT, BCrypt, tenant isolation, sanitized filenames, private storage, formula-injection defense and log redaction are implemented.
+\section{Development Methodology}
+Development followed iterative vertical slices with tests and build validation after each major stage.
+\chapter{Snapshots}
+\section{Recruiter Web Application}
+The dashboard, jobs list, settings and protected navigation provide the entry workflow.
+\section{Requirements Studio}
+Job descriptions are converted into draft requirements. The recruiter approves an immutable version before screening.
+\section{Resume Upload and Screening}
+PDF, DOCX and TXT resumes can be uploaded in batches. The ranked results show direct fit, potential fit, coverage and reliability.
+\section{Candidate Evidence Review}
+Each requirement lists match status and verbatim evidence. Selecting evidence highlights its source passage.
+\section{Export and Decision Interface}
+Recruiters record outcomes and rationale. Excel exports provide summary and evidence details.
+\chapter{Results and Discussions}
+\section{Work Carried Out}
+Frontend, backend, database, retrieval, AI, validation, security and export modules were implemented.
+\section{Month-wise Work Log}
+Work progressed from requirements and architecture through database, upload, retrieval, validation, interface and testing.
+\section{Performance Optimisation}
+Targeted retrieval, bounded chunks, frontend caching, indexed database queries and formula-safe streaming exports reduced overhead.
+\section{Testing and Quality Assurance}
+The backend pytest suite contains authentication, evidence, export, jobs, RAG, screening, tenant, uncertainty and scoring tests. The README reports 43 passing tests. The frontend production build also completes successfully.
+\section{Outcomes}
+The project demonstrates evidence-grounded assessment, decoupled fit, independent reliability and human-controlled decisions.
+\section{Challenges and Resolutions}
+Major challenges were hallucinated citations, candidate isolation, missing evidence, document provenance and spreadsheet injection. These were addressed through deterministic validation and tenant filtering.
+\section{Learning Outcomes}
+The training developed full-stack, database, RAG, security, testing, deployment and technical-documentation skills.
+\chapter{Conclusions and Future Scope}
+\section{Conclusions}
+TalentLens makes AI-assisted resume screening more accountable through evidence retrieval and deterministic citation validation. It keeps human judgment central.
+\section{Limitations}
+Limitations include scanned-document OCR, probabilistic potential inference, source bias and the need for large-scale recruiter validation.
+\section{Future Scope}
+Future work includes OCR, multilingual support, skill graphs, fairness auditing, asynchronous workers, applicant tracking integration and organization-level administration.
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+\begin{enumerate}
+\item FastAPI Documentation: https://fastapi.tiangolo.com
+\item React Documentation: https://react.dev
+\item Gemini API Documentation: https://ai.google.dev
+\item PostgreSQL 16 Documentation: https://www.postgresql.org/docs/16
+\item pgvector: https://github.com/pgvector/pgvector
+\item SQLAlchemy Documentation: https://docs.sqlalchemy.org
+\item P. Lewis et al., “Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,” NeurIPS, 2020.
+\item OWASP Top 10: https://owasp.org/www-project-top-ten
+\item NIST AI RMF: https://www.nist.gov/itl/ai-risk-management-framework
+\end{enumerate}
+\appendix
+\chapter{Important Code Listings}
+\section{Evidence Quote Validation}
+\begin{lstlisting}
+if quote in document_text:
+    return "VALIDATED"
+if normalized_quote in normalized_document:
+    return "VALIDATED"
+return "FAILED_UNGROUNDED"
+\end{lstlisting}
+\section{Scoring}
+\begin{lstlisting}
+direct = weighted_sum(evidence_scores) / total_assessed_weight
+coverage = assessed_weight / total_requirement_weight
+overall = 0.80 * direct + 0.20 * potential
+\end{lstlisting}
+\chapter{Results}
+\begin{table}[h]\centering
+\caption{Feature set delivered}
+\begin{tabularx}{\textwidth}{@{}p{38mm}X@{}}
+\toprule
+Feature & Status\\
+\midrule
+Authentication & Delivered\\
+Job workspaces & Delivered\\
+Resume ingestion & Delivered\\
+Hybrid retrieval & Delivered\\
+Evidence validation & Delivered\\
+Scoring and uncertainty & Delivered\\
+Recruiter decisions & Delivered\\
+Excel export & Delivered\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{document}

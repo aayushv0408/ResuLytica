@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TalentLens — Explainable AI Resume Screening System</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#EEF2FF', 100: '#E0E7FF', 200: '#C7D2FE', 300: '#A5B4FC',
+              400: '#818CF8', 500: '#6366F1', 600: '#4F46E5', 700: '#4338CA',
+              800: '#3730A3', 900: '#312E81', 950: '#1E1B4B'
+            },
+            slate: {
+              850: '#151D2C', 900: '#0F172A', 950: '#090D16'
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- React 18 & Babel Standalone -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-brand-500 selection:text-white">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- MOCK DATA ---
+    const INITIAL_REQUIREMENTS = [
+      { id: 'req-001', text: '4+ years production backend engineering experience with Python or Go in distributed environments', category: 'REQUIRED', weight: 30, mandatory: true },
+      { id: 'req-002', text: 'Hands-on experience architecting retrieval systems with Vector Databases (pgvector, Milvus, Pinecone) and hybrid search', category: 'EXPERIENCE', weight: 30, mandatory: true },
+      { id: 'req-003', text: 'Experience containerizing and orchestrating services with Docker and Kubernetes (EKS/GKE)', category: 'REQUIRED', weight: 25, mandatory: false },
+      { id: 'req-004', text: 'Bachelor’s or Master’s in Computer Science, Software Engineering, or equivalent practical industry tenure', category: 'EDUCATION_CERT', weight: 15, mandatory: false },
+    ];
+
+    const INITIAL_CANDIDATES = [
+      {
+        id: 'cand-001',
+        name: 'Alex Rivera',
+        headline: 'Principal Backend & Distributed Systems Engineer',
+        location: 'Seattle, WA',
+        rank: 1,
+        overall: 88.4,
+        direct: 92.0,
+        potential: 74.0,
+        coverage: 100,
+        reliability: 'HIGH',
+        status: 'COMPLETED',
+        decision: 'SHORTLISTED',
+        notes: 'Top tier Go/Python experience with validated pgvector hybrid search recall.',
+        email: 'alex.rivera@techcloud.io',
+        experienceYears: 6,
+        resumeText: `ALEX RIVERA
+Seattle, WA • alex.rivera@techcloud.io
+
+PROFESSIONAL SUMMARY
+Senior Backend and Systems Engineer with 6 years of experience building mission-critical distributed platforms. Specialized in high-concurrency Go services, Python AI pipelines, and vector search infrastructure on AWS.
+
+WORK EXPERIENCE
+Principal Backend Engineer | CloudScale Data Technologies (2021 – Present)
+- Architected and maintained a distributed backend microservice pipeline processing 50M+ daily events using Go and Python.
+- Implemented pgvector hybrid semantic and lexical retrieval on AWS RDS PostgreSQL, achieving 99.4% recall and <35ms p95 latency.
+- Managed zero-downtime rolling deployments across 12 EKS clusters utilizing Docker, Helm charts, and ArgoCD.
+- Spearheaded latency reduction initiative cutting API response time by 42% across core endpoints.
+
+EDUCATION
+B.S. in Computer Science — University of Washington (Cum Laude).`,
+        assessments: [
+          {
+            id: 'as-1',
+            reqId: 'req-001',
+            text: '4+ years production backend engineering experience with Python or Go in distributed environments',
+            status: 'SUPPORTED',
+            weight: 30,
+            quote: 'Architected and maintained a distributed backend microservice pipeline processing 50M+ daily events using Go and Python.',
+            explanation: 'Direct evidence of 6 years building distributed Go/Python pipelines at 50M daily scale.',
+            validated: true
+          },
+          {
+            id: 'as-2',
+            reqId: 'req-002',
+            text: 'Hands-on experience architecting retrieval systems with Vector Databases (pgvector, Milvus, Pinecone) and hybrid search',
+            status: 'SUPPORTED',
+            weight: 30,
+            quote: 'Implemented pgvector hybrid semantic and lexical retrieval on AWS RDS PostgreSQL, achieving 99.4% recall and <35ms p95 latency.',
+            explanation: 'Verified verbatim quote proving pgvector deployment with hybrid semantic/lexical search.',
+            validated: true
+          },
+          {
+            id: 'as-3',
+            reqId: 'req-003',
+            text: 'Experience containerizing and orchestrating services with Docker and Kubernetes (EKS/GKE)',
+            status: 'SUPPORTED',
+            weight: 25,
+            quote: 'Managed zero-downtime rolling deployments across 12 EKS clusters utilizing Docker, Helm charts, and ArgoCD.',
+            explanation: 'Verified cluster orchestration tenure on AWS EKS with Docker and Helm.',
+            validated: true
+          },
+          {
+            id: 'as-4',
+            reqId: 'req-004',
+            text: 'Bachelor’s or Master’s in Computer Science, Software Engineering, or equivalent practical industry tenure',
+            status: 'SUPPORTED',
+            weight: 15,
+            quote: 'B.S. in Computer Science — University of Washington (Cum Laude).',
+            explanation: 'Degree verified from accredited university.',
+            validated: true
+          }
+        ],
+        potentialItems: [
+          {
+            target: 'Foundation Model Inference Optimization',
+            evidence: 'Built custom embedding dimensionality reduction scripts in PyTorch.',
+            index: 74,
+            gap: 'Has not yet managed multi-node LLM inference clusters.',
+            probes: [
+              'How did you evaluate recall drop when quantizing embedding dimensions?',
+              'What strategies prevent hallucination during RAG chunk injection?'
+            ]
+          }
+        ],
+        diagnostics: {
+          fidelity: 99.2,
+          charCount: 2410,
+          quotePass: '4/4 Validated (100%)',
+          anomalies: []
+        }
+      },
+      {
+        id: 'cand-002',
+        name: 'Maya Chen',
+        headline: 'Machine Learning Research Engineer & NLP Specialist',
+        location: 'San Francisco, CA',
+        rank: 2,
+        overall: 84.0,
+        direct: 85.0,
+        potential: 80.0,
+        coverage: 100,
+        reliability: 'HIGH',
+        status: 'COMPLETED',
+        decision: 'FLAGGED_FOR_REVIEW',
+        notes: 'Exceptional potential fit score. Deep NLP and HuggingFace background with high transferable upside.',
+        email: 'm.chen@ai-nexus.org',
+        experienceYears: 5,
+        resumeText: `MAYA CHEN
+San Francisco, CA • m.chen@ai-nexus.org
+
+EXPERIENCE
+Senior NLP Infrastructure Engineer | NeuralScale AI (2021 – Present)
+- Led development of Python-based asynchronous model inference services handling 15M daily requests.
+- Deployed Milvus and Pinecone vector search engines for enterprise document semantic similarity.
+- Containerized deep learning models using Docker and orchestrated auto-scaling worker nodes on Google Kubernetes Engine (GKE).
+
+EDUCATION
+M.S. in Computer Science (Artificial Intelligence Focus) — UC Berkeley.`,
+        assessments: [
+          {
+            id: 'as-21',
+            reqId: 'req-001',
+            text: '4+ years production backend engineering experience with Python or Go in distributed environments',
+            status: 'SUPPORTED',
+            weight: 30,
+            quote: 'Led development of Python-based asynchronous model inference services handling 15M daily requests.',
+            explanation: '5 years of production Python microservice development.',
+            validated: true
+          },
+          {
+            id: 'as-22',
+            reqId: 'req-002',
+            text: 'Hands-on experience architecting retrieval systems with Vector Databases (pgvector, Milvus, Pinecone) and hybrid search',
+            status: 'PARTIALLY_SUPPORTED',
+            weight: 30,
+            quote: 'Deployed Milvus and Pinecone vector search engines for enterprise document semantic similarity.',
+            explanation: 'Strong Milvus and Pinecone vector database deployment, but pgvector is not explicitly cited.',
+            validated: true
+          },
+          {
+            id: 'as-23',
+            reqId: 'req-003',
+            text: 'Experience containerizing and orchestrating services with Docker and Kubernetes (EKS/GKE)',
+            status: 'SUPPORTED',
+            weight: 25,
+            quote: 'Containerized deep learning models using Docker and orchestrated auto-scaling worker nodes on Google Kubernetes Engine (GKE).',
+            explanation: 'Docker and GKE orchestration verified.',
+            validated: true
+          },
+          {
+            id: 'as-24',
+            reqId: 'req-004',
+            text: 'Bachelor’s or Master’s in Computer Science, Software Engineering, or equivalent practical industry tenure',
+            status: 'SUPPORTED',
+            weight: 15,
+            quote: 'M.S. in Computer Science (Artificial Intelligence Focus) — UC Berkeley.',
+            explanation: 'Advanced STEM degree from top institution.',
+            validated: true
+          }
+        ],
+        potentialItems: [
+          {
+            target: 'PostgreSQL pgvector Architecture',
+            evidence: 'Deep production familiarity with Milvus index types (HNSW, IVF_FLAT) and embedding quantization.',
+            index: 85,
+            gap: 'Relational SQL join optimization with vector columns is not yet proven.',
+            probes: [
+              'What are the latency trade-offs between dedicated stores like Milvus versus relational extensions like pgvector?'
+            ]
+          }
+        ],
+        diagnostics: {
+          fidelity: 98.4,
+          charCount: 1890,
+          quotePass: '4/4 Validated (100%)',
+          anomalies: []
+        }
+      },
+      {
+        id: 'cand-003',
+        name: 'David Kim',
+        headline: 'Senior Cloud Backend Developer',
+        location: 'Austin, TX',
+        rank: 3,
+        overall: 79.5,
+        direct: 82.0,
+        potential: 69.5,
+        coverage: 75, // Low coverage!
+        reliability: 'MEDIUM',
+        status: 'NEEDS_REVIEW',
+        decision: 'NOT_REVIEWED',
+        notes: 'Coverage is 75% because candidate omitted education section. Unknown is not zero.',
+        email: 'david.kim@cloudcraft.net',
+        experienceYears: 4,
+        resumeText: `DAVID KIM
+Austin, TX • david.kim@cloudcraft.net
+
+EXPERIENCE
+Senior Cloud Engineer | CloudCraft Systems (2022 – Present)
+- 4 years designing distributed Python and Go services for financial data processing.
+- Architected RAG pipeline using Pinecone vector database and OpenAI embeddings.
+- Containerized legacy applications with Docker and deployed to staging Kubernetes clusters.`,
+        assessments: [
+          {
+            id: 'as-31',
+            reqId: 'req-001',
+            text: '4+ years production backend engineering experience with Python or Go in distributed environments',
+            status: 'SUPPORTED',
+            weight: 30,
+            quote: '4 years designing distributed Python and Go services for financial data processing.',
+            explanation: '4 years Python and Go backend experience verified.',
+            validated: true
+          },
+          {
+            id: 'as-32',
+            reqId: 'req-002',
+            text: 'Hands-on experience architecting retrieval systems with Vector Databases (pgvector, Milvus, Pinecone) and hybrid search',
+            status: 'SUPPORTED',
+            weight: 30,
+            quote: 'Architected RAG pipeline using Pinecone vector database and OpenAI embeddings.',
+            explanation: 'Pinecone RAG pipeline verified.',
+            validated: true
+          },
+          {
+            id: 'as-33',
+            reqId: 'req-003',
+            text: 'Experience containerizing and orchestrating services with Docker and Kubernetes (EKS/GKE)',
+            status: 'PARTIALLY_SUPPORTED',
+            weight: 25,
+            quote: 'Containerized legacy applications with Docker and deployed to staging Kubernetes clusters.',
+            explanation: 'Docker verified; Kubernetes mentioned only in staging environment.',
+            validated: true
+          },
+          {
+            id: 'as-34',
+            reqId: 'req-004',
+            text: 'Bachelor’s or Master’s in Computer Science, Software Engineering, or equivalent practical industry tenure',
+            status: 'INSUFFICIENT_INFORMATION',
+            weight: 15,
+            quote: '',
+            explanation: 'Resume omitted degree or education history entirely. System scores this as Unknown rather than failing candidate.',
+            validated: true
+          }
+        ],
+        potentialItems: [],
+        diagnostics: {
+          fidelity: 96.0,
+          charCount: 1240,
+          quotePass: '3/3 Validated',
+          anomalies: ['Missing Education section in submitted resume. Coverage is 75%.']
+        }
+      },
+      {
+        id: 'cand-005',
+        name: 'Marcus Vance',
+        headline: 'Junior Software Engineer & Student',
+        location: 'Chicago, IL',
+        rank: 5,
+        overall: 36.0,
+        direct: 30.0,
+        potential: 60.0,
+        coverage: 100,
+        reliability: 'HIGH',
+        status: 'COMPLETED',
+        decision: 'NOT_SHORTLISTED',
+        notes: 'Contradicts mandatory requirement 1: Candidate is currently a sophomore seeking a summer internship.',
+        email: 'mvance@college.edu',
+        experienceYears: 1,
+        resumeText: `MARCUS VANCE
+Chicago, IL • mvance@college.edu
+
+OBJECTIVE
+Motivated Computer Science student seeking a junior entry-level summer engineering internship.
+
+EDUCATION
+B.S. in Computer Science (Expected 2027) — University of Illinois.
+
+PROJECTS
+- Built university hackathon chatbot using Python, LangChain, and ChromaDB vector store.
+- Dockerized student project web apps for local evaluation.`,
+        assessments: [
+          {
+            id: 'as-51',
+            reqId: 'req-001',
+            text: '4+ years production backend engineering experience with Python or Go in distributed environments',
+            status: 'CONTRADICTED', // Explicit contradiction!
+            weight: 30,
+            quote: 'Motivated Computer Science student seeking a junior entry-level summer engineering internship.',
+            explanation: 'Direct evidence of contradiction: Candidate has <1 year tenure and is currently a student.',
+            validated: true
+          }
+        ],
+        potentialItems: [],
+        diagnostics: {
+          fidelity: 98.0,
+          charCount: 890,
+          quotePass: 'Validated',
+          anomalies: ['Mandatory criterion 1 CONTRADICTED by candidate objective statement.']
+        }
+      },
+      {
+        id: 'cand-006',
+        name: 'Jordan Lee',
+        headline: 'Fullstack AI Application Engineer',
+        location: 'Denver, CO',
+        rank: 6,
+        overall: 68.0,
+        direct: 71.0,
+        potential: 56.0,
+        coverage: 85,
+        reliability: 'LOW', // LOW reliability demonstration!
+        status: 'NEEDS_REVIEW',
+        decision: 'FLAGGED_FOR_REVIEW',
+        notes: 'Flagged for review due to date anomaly: concurrent full-time employment dates detected.',
+        email: 'jordan.lee@ai-flow.tech',
+        experienceYears: 4,
+        resumeText: `JORDAN LEE
+Denver, CO • jordan.lee@ai-flow.tech
+
+EXPERIENCE
+Senior Engineer | NexaCorp (Jan 2022 – Present)
+- 4 years backend engineering using Python FastAPI and Celery workers.
+Lead Developer | QuickScale LLC (Feb 2022 – Present)
+- Integrated Pinecone index for document embedding search in SaaS application.`,
+        assessments: [
+          {
+            id: 'as-61',
+            reqId: 'req-001',
+            text: '4+ years production backend engineering experience with Python or Go in distributed environments',
+            status: 'SUPPORTED',
+            weight: 30,
+            quote: '4 years backend engineering using Python FastAPI and Celery workers.',
+            explanation: 'Python FastAPI experience documented.',
+            validated: true
+          }
+        ],
+        potentialItems: [],
+        diagnostics: {
+          fidelity: 94.0,
+          charCount: 1450,
+          quotePass: 'Validated',
+          anomalies: ['Overlapping employment dates: NexaCorp (2022-Pres) and QuickScale (2022-Pres) overlap completely.']
+        }
+      }
+    ];
+
+    // --- MAIN APP COMPONENT ---
+    function App() {
+      const [currentView, setCurrentView] = useState('dashboard'); // dashboard, jobs, studio, results, profile, settings, compare
+      const [selectedCandidate, setSelectedCandidate] = useState(INITIAL_CANDIDATES[0]);
+      const [requirements, setRequirements] = useState(INITIAL_REQUIREMENTS);
+      const [candidates, setCandidates] = useState(INITIAL_CANDIDATES);
+      const [highlightText, setHighlightText] = useState(null);
+      const [searchTerm, setSearchTerm] = useState('');
+      const [decisionFilter, setDecisionFilter] = useState('ALL');
+      const [activeProfileTab, setActiveProfileTab] = useState('evidence'); // evidence, potential, diagnostics, resume
+      
+      // Modals
+      const [isExportOpen, setIsExportOpen] = useState(false);
+      const [isDecisionOpen, setIsDecisionOpen] = useState(false);
+      const [toastMsg, setToastMsg] = useState(null);
+
+      const showToast = (msg) => {
+        setToastMsg(msg);
+        setTimeout(() => setToastMsg(null), 3500);
+      };
+
+      const totalWeight = requirements.reduce((acc, r) => acc + (r.weight || 0), 0);
+
+      const handleUpdateDecision = (candId, newDecision) => {
+        setCandidates(prev => prev.map(c => c.id === candId ? { ...c, decision: newDecision } : c));
+        if (selectedCandidate.id === candId) {
+          setSelectedCandidate(prev => ({ ...prev, decision: newDecision }));
+        }
+        showToast(`Recruiter decision updated to: ${newDecision.replace('_', ' ')}`);
+        setIsDecisionOpen(false);
+      };
+
+      const handleApproveRequirements = () => {
+        // Normalize weights to 100
+        const total = requirements.reduce((a, b) => a + (b.weight || 0), 0);
+        const normalized = requirements.map(r => ({
+          ...r,
+          weight: total > 0 ? Math.round((r.weight / total) * 1000) / 10 : 0
+        }));
+        setRequirements(normalized);
+        showToast('Snapshot v1.0 approved and frozen. Normalized to 100%.');
+        setTimeout(() => setCurrentView('results'), 800);
+      };
+
+      const shortlistedCount = candidates.filter(c => c.decision === 'SHORTLISTED').length;
+      const flaggedCount = candidates.filter(c => c.decision === 'FLAGGED_FOR_REVIEW').length;
+
+      return (
+        <div className="min-h-screen flex bg-slate-50 text-slate-900 font-sans">
+          {/* TOAST FEEDBACK */}
+          {toastMsg && (
+            <div className="fixed bottom-6 right-6 z-50 px-4 py-3 bg-slate-900 text-white rounded-2xl shadow-2xl text-xs font-semibold flex items-center gap-2.5 animate-bounce">
+              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>{toastMsg}</span>
+            </div>
+          )}
+
+          {/* 1. ANCHORED OBSIDIAN SIDEBAR */}
+          <aside className="w-64 bg-slate-950 border-r border-slate-800 flex flex-col justify-between shrink-0 select-none">
+            <div>
+              {/* Brand Header */}
+              <div className="px-6 py-5 border-b border-slate-800 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/25">
+                  ✦
+                </div>
+                <div>
+                  <span className="text-base font-bold text-white tracking-tight flex items-center gap-1.5">
+                    TalentLens
+                    <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                      AI SaaS
+                    </span>
+                  </span>
+                  <span className="text-[10px] text-slate-500 block font-medium">Explainable Screening</span>
+                </div>
+              </div>
+
+              {/* Active Job Requisition Selector */}
+              <div className="px-4 py-3 border-b border-slate-800/80">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1 px-2">Active Requisition</span>
+                <div 
+                  onClick={() => setCurrentView('studio')}
+                  className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 cursor-pointer transition-colors"
+                >
+                  <span className="font-mono text-[10px] text-brand-400 font-bold block">JOB-2026-0001</span>
+                  <span className="text-xs font-semibold text-slate-200 truncate block">Staff AI Platform Eng</span>
+                </div>
+              </div>
+
+              {/* Navigation Items */}
+              <nav className="p-3 space-y-1">
+                {[
+                  { id: 'dashboard', label: 'Executive Dashboard', icon: '📊' },
+                  { id: 'jobs', label: 'Requisitions Catalog', icon: '💼' },
+                  { id: 'studio', label: 'Requirements Studio', icon: '⚙️' },
+                  { id: 'results', label: 'Screening Results Grid', icon: '👥' },
+                  { id: 'compare', label: 'Run Comparator', icon: '⚖️' },
+                  { id: 'settings', label: 'Settings & Audit Log', icon: '🛡️' },
+                ].map(nav => (
+                  <button
+                    key={nav.id}
+                    onClick={() => setCurrentView(nav.id)}
+                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left ${
+                      currentView === nav.id
+                        ? 'bg-brand-600 text-white shadow-md shadow-brand-500/25'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                    }`}
+                  >
+                    <span>{nav.icon}</span>
+                    <span>{nav.label}</span>
+                  </button>
+                ))}
+              </nav>
+
+              {/* Engine Status */}
+              <div className="px-4 py-3 mx-3 mt-4 rounded-xl bg-slate-900/60 border border-slate-800 text-[11px] text-slate-400">
+                <div className="flex items-center gap-2 text-slate-300 font-semibold text-xs mb-1">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span>Gemini 2.5 Flash Active</span>
+                </div>
+                <p className="text-[10px] text-slate-500">Evidence validation & bounded potential enabled.</p>
+              </div>
+            </div>
+
+            {/* Recruiter User Footer */}
+            <div className="p-4 border-t border-slate-800 bg-slate-950">
+              <div className="flex items-center justify-between text-xs">
+                <div>
+                  <span className="font-semibold text-slate-200 block truncate">recruiter@talentlens.ai</span>
+                  <span className="text-[10px] text-brand-400 font-mono">Role: Recruiter</span>
+                </div>
+                <span className="text-slate-500 text-[10px]">v1.0</span>
+              </div>
+            </div>
+          </aside>
+
+          {/* 2. PEARL LIGHT WORKSPACE CANVAS */}
+          <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+            {/* Top Command Bar */}
+            <header className="h-14 bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-8 flex items-center justify-between sticky top-0 z-30 select-none">
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <span>Workspace</span>
+                <span>/</span>
+                <span className="font-mono text-brand-700 font-bold">JOB-2026-0001</span>
+                <span>/</span>
+                <span className="text-slate-900 font-semibold capitalize">{currentView}</span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+                  <span>🛡️ Decision Support Only</span>
+                </span>
+                <button 
+                  onClick={() => setIsExportOpen(true)}
+                  className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5"
+                >
+                  <span>📥 Export XLSX</span>
+                </button>
+              </div>
+            </header>
+
+            {/* MAIN CONTENT AREA */}
+            <main className="p-8 max-w-7xl w-full mx-auto space-y-6">
+
+              {/* VIEW: DASHBOARD */}
+              {currentView === 'dashboard' && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Recruiter Portfolio Dashboard</h1>
+                      <p className="text-xs text-slate-500 mt-1">Review screening pipelines, candidate velocity, and explainable evidence grounding.</p>
+                    </div>
+                    <button 
+                      onClick={() => setCurrentView('studio')}
+                      className="px-4 py-2 bg-brand-600 text-white font-bold text-xs rounded-xl shadow-xs"
+                    >
+                      + Create Job Workspace
+                    </button>
+                  </div>
+
+                  {/* Bento KPIs */}
+                  <div className="grid grid-cols-4 gap-4">
+                    <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-xs">
+                      <span className="text-xs font-semibold text-slate-500">Active Workspaces</span>
+                      <div className="font-mono text-3xl font-bold text-slate-900 mt-1">4</div>
+                      <span className="text-[11px] text-slate-400 mt-1 block">Role pipelines</span>
+                    </div>
+                    <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-xs">
+                      <span className="text-xs font-semibold text-slate-500">Candidates Screened</span>
+                      <div className="font-mono text-3xl font-bold text-slate-900 mt-1">{candidates.length}</div>
+                      <span className="text-[11px] text-emerald-600 font-semibold mt-1 block">100% Text Parsed</span>
+                    </div>
+                    <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-xs">
+                      <span className="text-xs font-semibold text-slate-500">Shortlisted</span>
+                      <div className="font-mono text-3xl font-bold text-emerald-600 mt-1">{shortlistedCount}</div>
+                      <span className="text-[11px] text-slate-500 mt-1 block">Approved candidates</span>
+                    </div>
+                    <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-xs">
+                      <span className="text-xs font-semibold text-slate-500">Needs Review</span>
+                      <div className="font-mono text-3xl font-bold text-amber-600 mt-1">{flaggedCount}</div>
+                      <span className="text-[11px] text-amber-700 font-semibold mt-1 block">Uncertainty flags</span>
+                    </div>
+                  </div>
+
+                  {/* Active Featured Card */}
+                  <div className="p-6 rounded-3xl bg-gradient-to-r from-slate-900 to-indigo-950 text-white shadow-xl flex items-center justify-between">
+                    <div>
+                      <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-brand-500/20 text-brand-300 border border-brand-500/30">
+                        ACTIVE SCREENING RUN #1
+                      </span>
+                      <h2 className="text-xl font-bold mt-2">Staff AI Platform & Systems Engineer</h2>
+                      <p className="text-xs text-slate-300 mt-1">
+                        5 candidate profiles evaluated with exact verbatim quotes and 80/20 Direct/Potential fit ratio.
+                      </p>
+                    </div>
+                    <button 
+                      onClick={() => setCurrentView('results')}
+                      className="px-5 py-2.5 rounded-xl bg-white text-slate-950 font-bold text-xs hover:bg-slate-100 shadow-sm"
+                    >
+                      Open Screening Results →
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* VIEW: REQUIREMENTS STUDIO */}
+              {currentView === 'studio' && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Job Requirements Studio</h1>
+                      <p className="text-xs text-slate-500 mt-1">Edit criteria and weights. System auto-normalizes approved weights to 100%.</p>
+                    </div>
+                    <button 
+                      onClick={handleApproveRequirements}
+                      className="px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs rounded-xl shadow-xs"
+                    >
+                      ✓ Approve & Freeze Snapshot v1.0 →
+                    </button>
+                  </div>
+
+                  {/* 100% Meter */}
+                  <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                    <div className="flex items-center justify-between text-xs mb-1.5">
+                      <span className="font-bold text-slate-700">Weight Allocation Progress</span>
+                      <span className={`font-mono font-bold ${Math.abs(totalWeight - 100) < 0.1 ? 'text-emerald-600' : 'text-amber-600'}`}>
+                        {totalWeight.toFixed(1)}% {Math.abs(totalWeight - 100) < 0.1 ? '✓ (Normalized)' : '(Auto-Normalizes on Approval)'}
+                      </span>
+                    </div>
+                    <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div 
+                        className="h-full bg-gradient-to-r from-brand-500 to-emerald-400 transition-all duration-300"
+                        style={{ width: `${Math.min(totalWeight, 100)}%` }}
+                      ></div>
+                    </div>
+                  </div>
+
+                  {/* Criteria Cards List */}
+                  <div className="space-y-3">
+                    {requirements.map((req, idx) => (
+                      <div key={req.id} className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex-1 space-y-2">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">{req.id}</span>
+                              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-brand-50 text-brand-700 border border-brand-200">{req.category}</span>
+                              {req.mandatory && (
+                                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">Mandatory</span>
+                              )}
+                            </div>
+                            <input 
+                              type="text"
+                              value={req.text}
+                              onChange={(e) => {
+                                const copy = [...requirements];
+                                copy[idx].text = e.target.value;
+                                setRequirements(copy);
+                              }}
+                              className="w-full font-bold text-xs text-slate-900 border-none bg-transparent p-0 focus:outline-none"
+                            />
+                          </div>
+
+                          <div className="flex items-center gap-1.5 font-mono text-xs">
+                            <span className="text-slate-400 font-semibold">Weight:</span>
+                            <input 
+                              type="number"
+                              value={req.weight}
+                              onChange={(e) => {
+                                const copy = [...requirements];
+                                copy[idx].weight = parseFloat(e.target.value) || 0;
+                                setRequirements(copy);
+                              }}
+                              className="w-14 px-2 py-1 border border-slate-200 rounded-lg text-right font-bold text-brand-700"
+                            />
+                            <span className="text-slate-400">%</span>
+                          </div>
+                        </div>
+
+                        <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input 
+                              type="checkbox"
+                              checked={req.mandatory}
+                              onChange={() => {
+                                const copy = [...requirements];
+                                copy[idx].mandatory = !copy[idx].mandatory;
+                                setRequirements(copy);
+                              }}
+                              className="rounded text-brand-600"
+                            />
+                            <span>Enforce as mandatory disqualifier</span>
+                          </label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* VIEW: RESULTS TABLE */}
+              {currentView === 'results' && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Screening Results — Staff AI Systems Engineer</h1>
+                      <p className="text-xs text-slate-500 mt-1">10-column candidate matrix with decoupled Direct Fit vs Potential Fit.</p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button 
+                        onClick={() => setCurrentView('compare')}
+                        className="px-3.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-semibold shadow-xs"
+                      >
+                        ⚖️ Compare Runs
+                      </button>
+                      <button 
+                        onClick={() => setIsExportOpen(true)}
+                        className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold shadow-xs"
+                      >
+                        📥 Export to Excel
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Filters */}
+                  <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between gap-4">
+                    <input 
+                      type="text"
+                      placeholder="Search candidates by name..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="px-3.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs w-72"
+                    />
+
+                    <div className="flex items-center gap-1 text-xs">
+                      {['ALL', 'SHORTLISTED', 'FLAGGED_FOR_REVIEW', 'NOT_SHORTLISTED', 'NOT_REVIEWED'].map(f => (
+                        <button
+                          key={f}
+                          onClick={() => setDecisionFilter(f)}
+                          className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
+                            decisionFilter === f ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          {f.replace(/_/g, ' ')}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* 10-Column Master Grid */}
+                  <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                          <th className="py-3 px-4">Rank</th>
+                          <th className="py-3 px-4">Candidate Name</th>
+                          <th className="py-3 px-4">Overall Score</th>
+                          <th className="py-3 px-4 text-emerald-700">Direct Fit</th>
+                          <th className="py-3 px-4 text-cyan-700">Potential Fit</th>
+                          <th className="py-3 px-4">Coverage</th>
+                          <th className="py-3 px-4">Reliability</th>
+                          <th className="py-3 px-4">Status</th>
+                          <th className="py-3 px-4">Recruiter Decision</th>
+                          <th className="py-3 px-4 text-right">Dossier</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {candidates
+                          .filter(c => decisionFilter === 'ALL' || c.decision === decisionFilter)
+                          .filter(c => c.name.toLowerCase().includes(searchTerm.toLowerCase()))
+                          .map((cand) => (
+                            <tr 
+                              key={cand.id}
+                              onClick={() => {
+                                setSelectedCandidate(cand);
+                                setCurrentView('profile');
+                              }}
+                              className="hover:bg-slate-50/80 cursor-pointer transition-colors"
+                            >
+                              <td className="py-3.5 px-4 font-mono font-bold text-slate-700">#{cand.rank}</td>
+                              <td className="py-3.5 px-4 font-bold text-slate-900">{cand.name}</td>
+                              <td className="py-3.5 px-4 font-mono font-bold text-slate-900">
+                                <div className="flex items-center gap-2">
+                                  <span>{cand.overall ? cand.overall.toFixed(1) : '--'}</span>
+                                  {cand.overall && (
+                                    <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                      <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${cand.overall}%` }}></div>
+                                    </div>
+                                  )}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-4 font-mono font-bold text-emerald-700">{cand.direct ? `${cand.direct.toFixed(1)}%` : '--'}</td>
+                              <td className="py-3.5 px-4 font-mono font-bold text-cyan-700">{cand.potential ? `${cand.potential.toFixed(1)}%` : '--'}</td>
+                              <td className="py-3.5 px-4 font-mono text-slate-700">{cand.coverage}%</td>
+                              <td className="py-3.5 px-4">
+                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                  cand.reliability === 'HIGH' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                                  cand.reliability === 'MEDIUM' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+                                  'bg-rose-50 text-rose-700 border border-rose-200 animate-pulse'
+                                }`}>
+                                  {cand.reliability}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4">
+                                <span className="font-semibold text-slate-600">{cand.status}</span>
+                              </td>
+                              <td className="py-3.5 px-4" onClick={(e) => { e.stopPropagation(); setSelectedCandidate(cand); setIsDecisionOpen(true); }}>
+                                <span className={`px-2 py-1 rounded text-[10px] font-bold ${
+                                  cand.decision === 'SHORTLISTED' ? 'bg-emerald-600 text-white' :
+                                  cand.decision === 'FLAGGED_FOR_REVIEW' ? 'bg-amber-500 text-white' :
+                                  cand.decision === 'NOT_SHORTLISTED' ? 'bg-slate-800 text-white' :
+                                  'bg-slate-100 text-slate-600 border border-slate-200'
+                                }`}>
+                                  {cand.decision.replace(/_/g, ' ')}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4 text-right text-brand-600 font-bold">
+                                View →
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* VIEW: CANDIDATE PROFILE DOSSIER */}
+              {currentView === 'profile' && selectedCandidate && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <button 
+                      onClick={() => setCurrentView('results')}
+                      className="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5"
+                    >
+                      ← Return to Results Table
+                    </button>
+                    <span className="font-mono text-xs text-slate-400">ID: {selectedCandidate.id}</span>
+                  </div>
+
+                  {/* Candidate Header */}
+                  <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-xs flex items-center justify-between">
+                    <div>
+                      <div className="flex items-center gap-3">
+                        <h1 className="text-2xl font-bold text-slate-900">{selectedCandidate.name}</h1>
+                        <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100">Rank #{selectedCandidate.rank}</span>
+                        <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          ● {selectedCandidate.reliability} Reliability
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-1">{selectedCandidate.headline} • {selectedCandidate.location}</p>
+                    </div>
+
+                    <div className="flex items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                      <div>
+                        <div className="text-[10px] font-bold text-slate-500 uppercase">Score Matrix</div>
+                        <div className="font-mono text-xs font-bold text-slate-900 mt-0.5">
+                          Overall: {selectedCandidate.overall?.toFixed(1) || '--'} | Direct: {selectedCandidate.direct?.toFixed(1)}% | Potential: {selectedCandidate.potential?.toFixed(1)}%
+                        </div>
+                      </div>
+                      <button 
+                        onClick={() => setIsDecisionOpen(true)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold ${
+                          selectedCandidate.decision === 'SHORTLISTED' ? 'bg-emerald-600 text-white' :
+                          selectedCandidate.decision === 'FLAGGED_FOR_REVIEW' ? 'bg-amber-500 text-white' :
+                          'bg-slate-900 text-white'
+                        }`}
+                      >
+                        {selectedCandidate.decision.replace(/_/g, ' ')} ▾
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Tabs */}
+                  <div className="flex border-b border-slate-200 gap-4 text-xs font-bold">
+                    {[
+                      { id: 'evidence', label: 'Skills & Evidence Matrix' },
+                      { id: 'potential', label: 'Potential Fit Explorer' },
+                      { id: 'diagnostics', label: 'Reliability & Diagnostics' },
+                      { id: 'resume', label: 'Full Resume Viewer' },
+                    ].map(tab => (
+                      <button
+                        key={tab.id}
+                        onClick={() => setActiveProfileTab(tab.id)}
+                        className={`pb-3 border-b-2 transition-all ${
+                          activeProfileTab === tab.id
+                            ? 'border-brand-600 text-brand-600'
+                            : 'border-transparent text-slate-400 hover:text-slate-700'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* TAB 1: EVIDENCE & RESUME SPLIT VIEW */}
+                  {activeProfileTab === 'evidence' && (
+                    <div className="grid grid-cols-12 gap-6 items-start">
+                      {/* Left: Evidence Cards */}
+                      <div className="col-span-7 space-y-4">
+                        <div className="text-xs font-bold text-slate-700">Verified Evidence Ledger</div>
+                        {selectedCandidate.assessments.map(as => (
+                          <div key={as.id} className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
+                            <div className="flex items-center justify-between">
+                              <span className="font-mono text-[10px] font-bold bg-slate-100 px-2 py-0.5 rounded">{as.reqId}</span>
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                as.status === 'SUPPORTED' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                                as.status === 'PARTIALLY_SUPPORTED' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+                                as.status === 'CONTRADICTED' ? 'bg-rose-50 text-rose-700 border border-rose-200' :
+                                'bg-slate-100 text-slate-600'
+                              }`}>
+                                {as.status}
+                              </span>
+                            </div>
+
+                            <p className="text-xs font-bold text-slate-900">{as.text}</p>
+                            <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">{as.explanation}</p>
+
+                            {as.quote && (
+                              <div className="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs">
+                                <div className="flex items-center justify-between text-[11px] font-semibold text-emerald-800 mb-1">
+                                  <span>✓ Verbatim Source Quote</span>
+                                  <button 
+                                    onClick={() => setHighlightText(as.quote)}
+                                    className="text-brand-600 underline font-bold cursor-pointer"
+                                  >
+                                    Highlight in Resume →
+                                  </button>
+                                </div>
+                                <blockquote className="italic text-slate-800 border-l-2 border-emerald-500 pl-2">
+                                  "{as.quote}"
+                                </blockquote>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Right: Interactive Resume Viewer */}
+                      <div className="col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-xs sticky top-20 h-[650px] flex flex-col">
+                        <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-3 text-xs font-bold text-slate-800">
+                          <span>Document Viewer</span>
+                          {highlightText && (
+                            <button 
+                              onClick={() => setHighlightText(null)}
+                              className="text-[11px] text-rose-600 font-semibold"
+                            >
+                              Clear Highlight ✕
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto text-xs font-mono text-slate-800 whitespace-pre-wrap leading-relaxed">
+                          {selectedCandidate.resumeText}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* TAB 2: POTENTIAL FIT */}
+                  {activeProfileTab === 'potential' && (
+                    <div className="space-y-4">
+                      <div className="p-4 rounded-2xl bg-cyan-50 border border-cyan-200 text-xs text-cyan-900">
+                        <strong className="block font-bold">Responsible AI Notice: Potential is NOT Proven Skill</strong>
+                        Potential fit evaluates adjacent transferable experience (e.g. PyTorch skills transferring to LLM architecture).
+                      </div>
+
+                      {selectedCandidate.potentialItems.map((pot, idx) => (
+                        <div key={idx} className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
+                          <div className="flex items-center justify-between">
+                            <h3 className="font-bold text-xs text-slate-900">{pot.target}</h3>
+                            <span className="font-mono text-xs font-bold text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded border border-cyan-200">
+                              {pot.index}% Transferability
+                            </span>
+                          </div>
+
+                          <p className="text-xs text-slate-600 italic">"{pot.evidence}"</p>
+                          <p className="text-xs text-amber-700">⚠️ Unproven Gap: {pot.gap}</p>
+
+                          <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-100 text-xs">
+                            <span className="font-bold text-brand-900 block mb-1">Suggested Technical Interview Probes:</span>
+                            <ul className="list-disc pl-4 space-y-1 text-slate-800">
+                              {pot.probes.map((p, i) => <li key={i}>{p}</li>)}
+                            </ul>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* TAB 3: DIAGNOSTICS */}
+                  {activeProfileTab === 'diagnostics' && (
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-3 gap-4">
+                        <div className="p-4 rounded-2xl bg-white border border-slate-200 text-xs">
+                          <span className="text-slate-500 font-semibold">Fidelity</span>
+                          <div className="font-mono text-2xl font-bold text-slate-900 mt-1">{selectedCandidate.diagnostics.fidelity}%</div>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-white border border-slate-200 text-xs">
+                          <span className="text-slate-500 font-semibold">Quote Validation</span>
+                          <div className="font-mono text-2xl font-bold text-slate-900 mt-1">{selectedCandidate.diagnostics.quotePass}</div>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-white border border-slate-200 text-xs">
+                          <span className="text-slate-500 font-semibold">Assessment Reliability</span>
+                          <div className="font-mono text-xl font-bold text-emerald-700 mt-1">{selectedCandidate.reliability}</div>
+                        </div>
+                      </div>
+
+                      {selectedCandidate.diagnostics.anomalies.length > 0 && (
+                        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+                          <strong className="block font-bold">Detected Anomalies:</strong>
+                          {selectedCandidate.diagnostics.anomalies.map((a, i) => <div key={i}>⚠️ {a}</div>)}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* TAB 4: FULL RESUME */}
+                  {activeProfileTab === 'resume' && (
+                    <div className="p-6 rounded-2xl bg-white border border-slate-200 font-mono text-xs whitespace-pre-wrap leading-relaxed">
+                      {selectedCandidate.resumeText}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* VIEW: COMPARE RUNS */}
+              {currentView === 'compare' && (
+                <div className="space-y-6">
+                  <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Run History & Snapshot Comparison</h1>
+                  <p className="text-xs text-slate-500">Side-by-side comparison of Run #1 (80/20 weights) vs Run #2 (70/30 weights).</p>
+
+                  <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
+                          <th className="py-3 px-4">Candidate</th>
+                          <th className="py-3 px-4 text-center">Run #1 Rank (80/20)</th>
+                          <th className="py-3 px-4 text-center">Run #2 Rank (70/30)</th>
+                          <th className="py-3 px-4 text-center">Shift</th>
+                          <th className="py-3 px-4">Analysis</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        <tr className="hover:bg-slate-50">
+                          <td className="py-3.5 px-4 font-bold">Maya Chen</td>
+                          <td className="py-3.5 px-4 text-center font-mono font-bold">#2</td>
+                          <td className="py-3.5 px-4 text-center font-mono font-bold text-brand-600">#1</td>
+                          <td className="py-3.5 px-4 text-center font-bold text-emerald-600">+1</td>
+                          <td className="py-3.5 px-4 text-slate-600 text-[11px]">Climbed to #1 when potential fit weight increased to 30%.</td>
+                        </tr>
+                        <tr className="hover:bg-slate-50">
+                          <td className="py-3.5 px-4 font-bold">Alex Rivera</td>
+                          <td className="py-3.5 px-4 text-center font-mono font-bold">#1</td>
+                          <td className="py-3.5 px-4 text-center font-mono font-bold text-brand-600">#2</td>
+                          <td className="py-3.5 px-4 text-center font-bold text-rose-600">-1</td>
+                          <td className="py-3.5 px-4 text-slate-600 text-[11px]">Direct fit score (92%) slightly diluted by higher potential ratio.</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* VIEW: SETTINGS */}
+              {currentView === 'settings' && (
+                <div className="space-y-6">
+                  <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Settings & Compliance Audit Trail</h1>
+
+                  <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-xs space-y-4">
+                    <h2 className="text-xs font-bold text-slate-900 uppercase">AI Provider Configuration</h2>
+                    <div className="text-xs text-slate-600">
+                      Model Provider: <strong>Google Gemini 2.5 Flash</strong> (Structured JSON Schema Mode)
+                    </div>
+                  </div>
+
+                  <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-xs space-y-3">
+                    <h2 className="text-xs font-bold text-slate-900 uppercase">Audit Events Log</h2>
+                    <div className="space-y-2 text-xs font-mono text-slate-700">
+                      <div className="p-2.5 rounded bg-slate-50 border border-slate-100 flex items-center justify-between">
+                        <span>WORKSPACE_CREATED (JOB-2026-0001)</span>
+                        <span className="text-slate-400">2026-10-24T10:00:00Z</span>
+                      </div>
+                      <div className="p-2.5 rounded bg-slate-50 border border-slate-100 flex items-center justify-between">
+                        <span>REQUIREMENTS_APPROVED (v1.0 • 4 Criteria)</span>
+                        <span className="text-slate-400">2026-10-29T18:05:00Z</span>
+                      </div>
+                      <div className="p-2.5 rounded bg-slate-50 border border-slate-100 flex items-center justify-between">
+                        <span>SCREENING_RUN_EXECUTED (Run #1 • 5 Resumes)</span>
+                        <span className="text-slate-400">2026-10-29T18:14:18Z</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </main>
+          </div>
+
+          {/* EXPORT MODAL */}
+          {isExportOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <h3 className="font-bold text-sm text-slate-900">Export Screening Workbook</h3>
+                  <button onClick={() => setIsExportOpen(false)} className="text-slate-400 hover:text-slate-700">✕</button>
+                </div>
+
+                <div className="space-y-3 text-xs">
+                  <div className="p-3 rounded-xl border border-brand-500 bg-brand-50/50">
+                    <strong className="block font-bold text-brand-900">Detailed Multi-Sheet Screening Report (.xlsx)</strong>
+                    <span className="text-slate-500 text-[11px]">7 worksheets including Rankings, Details, Evidence Ledger, and Decisions.</span>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" defaultChecked className="rounded text-brand-600" />
+                      <span>Include contact details (Email, Phone)</span>
+                    </label>
+                    <div className="text-[10px] text-slate-500">
+                      ✓ Anti-Formula-Injection active: cells starting with =, +, -, @ safely escaped.
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-slate-100 flex justify-end gap-2 text-xs">
+                  <button onClick={() => setIsExportOpen(false)} className="px-3.5 py-2 text-slate-600">Cancel</button>
+                  <button 
+                    onClick={() => {
+                      setIsExportOpen(false);
+                      showToast('Generated audit-ready Excel workbook: Staff_AI_Screening_Report.xlsx');
+                    }}
+                    className="px-4 py-2 bg-emerald-600 text-white font-bold rounded-xl shadow-xs"
+                  >
+                    Download XLSX
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* DECISION MODAL */}
+          {isDecisionOpen && selectedCandidate && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4 text-xs">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <h3 className="font-bold text-sm text-slate-900">Record Recruiter Decision</h3>
+                  <button onClick={() => setIsDecisionOpen(false)} className="text-slate-400 hover:text-slate-700">✕</button>
+                </div>
+
+                <p className="text-slate-600">Decision for <strong>{selectedCandidate.name}</strong>:</p>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button 
+                    onClick={() => handleUpdateDecision(selectedCandidate.id, 'SHORTLISTED')}
+                    className="p-2.5 rounded-xl bg-emerald-600 text-white font-bold"
+                  >
+                    Shortlist
+                  </button>
+                  <button 
+                    onClick={() => handleUpdateDecision(selectedCandidate.id, 'FLAGGED_FOR_REVIEW')}
+                    className="p-2.5 rounded-xl bg-amber-500 text-white font-bold"
+                  >
+                    Flag Review
+                  </button>
+                  <button 
+                    onClick={() => handleUpdateDecision(selectedCandidate.id, 'NOT_SHORTLISTED')}
+                    className="p-2.5 rounded-xl bg-slate-800 text-white font-bold"
+                  >
+                    Not Shortlist
+                  </button>
+                  <button 
+                    onClick={() => handleUpdateDecision(selectedCandidate.id, 'NOT_REVIEWED')}
+                    className="p-2.5 rounded-xl bg-slate-200 text-slate-800 font-medium"
+                  >
+                    Clear
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

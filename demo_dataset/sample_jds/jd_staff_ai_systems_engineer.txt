@@ -1,0 +1,19 @@
+Role: Staff AI Platform & Systems Engineer
+Department: AI Platforms & Research
+Location: Remote / Hybrid (San Francisco, CA)
+
+About the Role:
+We are seeking a Staff AI Systems Engineer to architect, build, and deploy production-grade Large Language Model systems and scalable retrieval-augmented generation (RAG) pipelines. You will collaborate directly with machine learning researchers and platform engineers to build reliable, high-throughput AI services.
+
+Core Responsibilities:
+- Architect, implement, and maintain high-concurrency vector retrieval and RAG systems.
+- Build resilient Python backend microservices deployed on Kubernetes clusters.
+- Establish strict evaluation guardrails, structured JSON schema outputs, and citation grounding for generative AI products.
+- Mentor senior engineers and define engineering best practices for scalable data ingestion.
+
+Requirements:
+1. 4+ years of professional backend engineering experience with Python in distributed production environments.
+2. Hands-on experience architecting retrieval systems using Vector Databases (e.g., pgvector, Milvus, Pinecone, or Qdrant) and hybrid semantic/lexical search.
+3. Proven experience containerizing and orchestrating services with Docker and Kubernetes.
+4. Strong foundational understanding of LLM evaluation, prompt engineering, structured output schemas, and guardrails.
+5. Bachelor's or Master's degree in Computer Science, Software Engineering, or equivalent practical industry tenure.
